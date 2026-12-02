@@ -35,13 +35,14 @@ Infer what you can from the request and the repo. Ask only when two readings lea
 
 ### 1. Setup
 
-`<skill>` below is the directory this SKILL.md lives in. Scripts need [Bun](https://bun.sh); the first run downloads Playwright's Chromium and a static ffmpeg (about 250 MB).
+`<skill>` below is the directory this `SKILL.md` lives in. Scripts run natively with **Node.js 22.18+** (including Node 24) or **Bun 1.1+**; the first run downloads Playwright's Chromium and a static `ffmpeg` (about 250 MB).
 
 ```bash
-bash <skill>/scripts/setup.sh      # installs playwright, ffmpeg, pixelmatch once; prints "ready"
+node <skill>/scripts/setup.mjs      # cross-platform (Windows, macOS, Linux); prints "ready"
+# or: pwsh <skill>/scripts/setup.ps1 | bash <skill>/scripts/setup.sh
 ```
 
-All scripts are run with `bun <skill>/scripts/<name>.ts --help`. They are deterministic and share one rule: capture the reference and the clone with the **same** viewport, selector crop, trigger, duration and fps, otherwise the comparison measures your setup instead of your work.
+All scripts run with `node <skill>/scripts/<name>.ts --help` (or `bun <skill>/scripts/<name>.ts --help`). They are deterministic and share one rule: capture the reference and the clone with the **same** viewport, selector crop, trigger, duration and fps, otherwise the comparison measures your setup instead of your work.
 
 ### 2. Capture the reference
 
@@ -52,7 +53,7 @@ Read `references/capture.md` for the recipe for your source type. In short:
 - **Canvas, WebGL, WebGPU, 3D** (`inspect.json › canvases` shows one, or the page uses three.js, Pixi, Babylon, Spline…): add `--clock virtual --gl --assets` to the capture and read `gl/summary.md` (`gl.ts summary <out>`). You get the shader sources, every constant uniform, the scene graph, the render passes, the textures and models, and each animated uniform or object property as a channel in `gl-track.json`. The virtual clock makes every frame exact and every capture identical, random particles included. Read `references/webgl.md`.
 - **Lottie / Rive / prototype export**: the file is the spec; read it, do not re-derive it from pixels.
 
-Then build labelled sheets and look at them: `sheet.ts filmstrip --frames ref/frames --out ref/sheets`. Read every sheet with the image viewer. This is the frame-by-frame inspection the user asked for; do not skip it or sample only the first sheet.
+Then build labelled sheets and look at them: `node <skill>/scripts/sheet.ts filmstrip --frames ref/frames --out ref/sheets`. Inspect every sheet with `read_file` (Antigravity's `read_file` renders `.png` images directly). This is the frame-by-frame inspection the user asked for; do not skip it or sample only the first sheet.
 
 ### 3. Write the motion spec
 
@@ -71,9 +72,9 @@ Give the clone a way to be captured the same way as the reference: a route or a 
 Capture the clone with the exact command used for the reference, changing only `--url` and `--out clone-N`, then:
 
 ```bash
-bun <skill>/scripts/compare.ts --ref ref/frames --clone clone-N/frames --out compare-N
-bun <skill>/scripts/sheet.ts compare --ref ref/frames --clone clone-N/frames --diff compare-N/diff --out compare-N/sheets --every 2
-bun <skill>/scripts/easing.ts --track clone-N/track.json --selector "<el>" --prop <translateY|opacity|…> --compare-track ref/track.json
+node <skill>/scripts/compare.ts --ref ref/frames --clone clone-N/frames --out compare-N
+node <skill>/scripts/sheet.ts compare --ref ref/frames --clone clone-N/frames --diff compare-N/diff --out compare-N/sheets --every 2
+node <skill>/scripts/easing.ts --track clone-N/track.json --selector "<el>" --prop <translateY|opacity|…> --compare-track ref/track.json
 ```
 
 For canvas work, also run `gl.ts compare --ref ref --clone clone-N`, which checks canvas settings, draw structure and every animated channel.
@@ -103,3 +104,7 @@ The final message must stand alone:
 - Videos of someone else's screen have a cursor, a browser chrome and compression noise: crop them out and raise `--pixel-threshold` a little (0.15) rather than chasing noise.
 - Canvas and WebGL captured on the real clock: frames drop in software GL and random content differs on every load, so the comparison measures the machine. Capture both sides with `--clock virtual` and the same `--seed`.
 - Rebuilding a shader from screenshots: the trace already has its source and every constant. Read `gl/shaders/` and the fixed uniforms before writing GLSL.
+
+---
+
+> Adapted for **Antigravity** by **SKL Developers** (`mbello1998`). Original skill by Niaz Morshed.

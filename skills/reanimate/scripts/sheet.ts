@@ -19,7 +19,7 @@ sheet.ts — labelled contact sheets.
   --from/--to  frame index range (0-based, inclusive)
   --offset K   compare: clone frame = ref frame + K (take it from compare.ts report.json alignment)
 
-Writes <out>/sheet-01.png, sheet-02.png … and prints their paths. Read them with the image viewer.
+Writes <out>/sheet-01.png, sheet-02.png … and prints their paths. Inspect them with read_file (or an image viewer).
 `;
 
 const a = parseArgs(process.argv.slice(2));

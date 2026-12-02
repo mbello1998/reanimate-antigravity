@@ -1,4 +1,4 @@
-// Shared helpers for the reanimate scripts. Bun + TypeScript, no build step.
+// Shared helpers for the reanimate scripts. Node 22.18+ / Bun + TypeScript, no build step.
 import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,13 +7,21 @@ import { spawnSync } from "node:child_process";
 export const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 
 export function ffmpegPath(): string {
-  const p = join(SCRIPTS_DIR, "node_modules", "ffmpeg-static", "ffmpeg");
-  if (!existsSync(p)) throw new Error(`ffmpeg not installed, run ${join(SCRIPTS_DIR, "setup.sh")}`);
+  const bin = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
+  const p = join(SCRIPTS_DIR, "node_modules", "ffmpeg-static", bin);
+  if (!existsSync(p)) {
+    throw new Error(`ffmpeg not installed, run: node ${join(SCRIPTS_DIR, "setup.mjs")}`);
+  }
   return p;
 }
 
-export function ffmpeg(args: string[], opts: { quiet?: boolean } = {}): string {
-  const r = spawnSync(ffmpegPath(), ["-hide_banner", "-loglevel", opts.quiet ? "error" : "warning", ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
+export function ffmpeg(args: string[], opts: { quiet?: boolean; timeoutMs?: number } = {}): string {
+  const r = spawnSync(ffmpegPath(), ["-hide_banner", "-loglevel", opts.quiet ? "error" : "warning", ...args], {
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+    timeout: opts.timeoutMs ?? 120_000,
+  });
+  if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`ffmpeg failed (${r.status}): ${r.stderr}`);
   return r.stderr;
 }

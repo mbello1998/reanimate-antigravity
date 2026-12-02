@@ -5,7 +5,7 @@ Goal: a numbered set of PNG frames of exactly the thing to clone, at a known fps
 ## Live website
 
 ```bash
-bun <skill>/scripts/capture.ts --url https://example.com --out .reanimate/<name>/ref \
+node <skill>/scripts/capture.ts --url https://example.com --out .reanimate/<name>/ref \
   --viewport 1440x900 --selector "section.hero" --trigger load --duration 3000 \
   --track "section.hero h1, section.hero p, section.hero .cta"
 ```
@@ -47,7 +47,7 @@ What you get and what each is for:
 | `inspect.json › canvases` | every canvas with its context type (`webgl2`, `2d`, `webgpu`), drawing-buffer size and CSS box. |
 | `track.json` | one sample per animation frame (≈16 ms) per tracked selector: `x y w h opacity transform`. Feed it to `easing.ts`. |
 | `frames/` + `frames.json` | the pictures; `triggerFrame` is where t=0 of the motion sits. |
-| `gl/`, `gl-track.json`, `three/` (`--gl`) | shaders, programs, draw calls, passes, textures, scene graphs and every animated uniform or scene value as a channel; `bun gl.ts summary <out>` reads it. See `references/webgl.md`. |
+| `gl/`, `gl-track.json`, `three/` (`--gl`) | shaders, programs, draw calls, passes, textures, scene graphs and every animated uniform or scene value as a channel; `node gl.ts summary <out>` reads it. See `references/webgl.md`. |
 | `assets/` (`--assets`) | the page's models, scene files, shader files, sampled textures and scripts. |
 
 ## Canvas, WebGL and 3D
@@ -63,9 +63,9 @@ When the page needs the user's login, blocks headless Chromium, or the user want
 ## Video, screen recording, gif
 
 ```bash
-bun <skill>/scripts/frames.ts --in ref.mp4 --probe                        # duration, size, fps
-bun <skill>/scripts/frames.ts --in ref.mp4 --out .reanimate/<name>/ref/frames --fps 25 --start 0:12 --end 0:15.5 --crop 320,180,1280,720
-bun <skill>/scripts/sheet.ts filmstrip --frames .reanimate/<name>/ref/frames --out .reanimate/<name>/ref/sheets
+node <skill>/scripts/frames.ts --in ref.mp4 --probe                        # duration, size, fps
+node <skill>/scripts/frames.ts --in ref.mp4 --out .reanimate/<name>/ref/frames --fps 25 --start 0:12 --end 0:15.5 --crop 320,180,1280,720
+node <skill>/scripts/sheet.ts filmstrip --frames .reanimate/<name>/ref/frames --out .reanimate/<name>/ref/sheets
 ```
 
 - Extract a few frames at 2 fps first to pick the time range and crop, then re-extract the real range at 25 to 30 fps (gifs: use their own fps, usually 10 to 20; `--probe` prints it).

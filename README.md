@@ -1,11 +1,11 @@
-<h1 align="center">reanimate</h1>
+<h1 align="center">reanimate-antigravity</h1>
 
-<p align="center"><b>Reverse-engineer animations you like. Build your own on top.</b><br>A Claude Code skill that works from a live site, a screen recording, an mp4, a gif or a Lottie file.</p>
+<p align="center"><b>Reverse-engineer animations you like. Build your own on top.</b><br>An <b>Antigravity</b> skill (adapted by <b>SKL Developers</b> from <a href="https://github.com/NiazMorshed2007/reanimate">NiazMorshed2007/reanimate</a>) that works from a live site, a screen recording, an mp4, a gif or a Lottie file.</p>
 
 <p align="center">
-  <a href="https://code.claude.com/docs/en/skills"><img src="https://img.shields.io/badge/Claude_Code-skill-171717?style=flat-square&logo=claude&logoColor=white" alt="Claude Code skill"></a>
+  <a href="https://github.com/mbello1998/reanimate-antigravity"><img src="https://img.shields.io/badge/Antigravity-skill-171717?style=flat-square" alt="Antigravity skill"></a>
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent_Skills-compatible-171717?style=flat-square" alt="Agent Skills compatible"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/runs_on-Bun-171717?style=flat-square&logo=bun&logoColor=white" alt="Runs on Bun"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/runs_on-Node_22+_/_Bun-171717?style=flat-square" alt="Runs on Node 22+ or Bun"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-171717?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -23,13 +23,27 @@ reanimate records the original, rebuilds it in your code, then records the copy 
 </p>
 <p align="center"><sub>Three cards from stripe.com. Top: the original. Bottom: the copy, filmed the same way.</sub></p>
 
-## Install
+## Install (Antigravity)
+
+Clone or copy `skills/reanimate/` into your Antigravity skills directory:
+
+- **Global (all projects):** `~/.gemini/config/skills/reanimate/`
+- **Workspace (single project):** `.agents/skills/reanimate/`
+
+Or install via the [skills CLI](https://skills.sh):
 
 ```sh
-npx skills add NiazMorshed2007/reanimate -g
+npx skills add mbello1998/reanimate-antigravity -g
 ```
 
-The [skills CLI](https://skills.sh) asks which agents to set up; add `-a claude-code` to skip the question. Then, in Claude Code, say what you want, where it is and where it should go:
+Then run the cross-platform setup once inside `skills/reanimate/scripts/`:
+
+```sh
+node setup.mjs
+# or: pwsh setup.ps1  |  bash setup.sh
+```
+
+In Antigravity, describe what you want, where it is and where it should go:
 
 ```text
 /reanimate the hero entrance on https://example.com, into components/Hero.tsx
@@ -38,7 +52,7 @@ The [skills CLI](https://skills.sh) asks which agents to set up; add `-a claude-
 /reanimate the logo marquee from https://example.com, with our logos and pause on hover
 ```
 
-Needs [Bun](https://bun.sh) 1.1 or later, on macOS or Linux (Windows is untested). The first run installs a static ffmpeg into the skill's folder and Playwright's Chromium into Playwright's usual cache, about 250 MB together. No API keys. Other agents that read `SKILL.md` can install it too, but it has only been tested with Claude Code.
+Needs **Node.js 22.18+** (native TypeScript execution, tested on Node 24) or **Bun 1.1+** on Windows, macOS, or Linux. The first run installs a static `ffmpeg` into the skill's folder and Playwright's Chromium into Playwright's usual cache, about 250 MB together. No API keys.
 
 ## How it works
 
@@ -118,6 +132,9 @@ Only `skills/reanimate/` is installed by the skills CLI; `site/` is the website 
 
 </details>
 
-## License
+## Credits & License
+
+- **Antigravity port, Windows/Node.js compatibility & system audit:** **SKL Developers** ([mbello1998](https://github.com/mbello1998))
+- **Original skill:** [Niaz Morshed](https://github.com/NiazMorshed2007/reanimate)
 
 [MIT](LICENSE). The examples recreate parts of vercel.com, nextjs.org, turborepo.com, stripe.com, workos.com, clerk.com, liveblocks.io, resend.com and pro.reactbits.dev as a study of the technique; it is not affiliated with or endorsed by Vercel, Stripe, WorkOS, Clerk, Liveblocks, Resend or React Bits. All trademarks belong to their owners.

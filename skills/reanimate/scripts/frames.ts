@@ -26,7 +26,8 @@ if (a.help || !a.in || (!a.out && !a.probe)) usage(HELP);
 
 const input = abs(String(a.in));
 // probe with ffmpeg itself (no ffprobe in ffmpeg-static)
-const probe = spawnSync(ffmpegPath(), ["-hide_banner", "-i", input], { encoding: "utf8" }).stderr;
+const probeRes = spawnSync(ffmpegPath(), ["-hide_banner", "-i", input], { encoding: "utf8", timeout: 30_000 });
+const probe = probeRes.stderr || "";
 const dur = probe.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
 const durationS = dur ? Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]) : undefined;
 const vid = probe.match(/Video:.*?(\d{2,5})x(\d{2,5})/);

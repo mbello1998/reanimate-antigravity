@@ -2,6 +2,11 @@
   "name": "reanimate-scripts",
   "private": true,
   "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "test": "node --test scripts.test.mjs",
+    "lint": "node --check setup.mjs && node --check scripts.test.mjs"
+  },
   "dependencies": {
     "ffmpeg-static": "^5.2.0",
     "pixelmatch": "^8.0.0",
