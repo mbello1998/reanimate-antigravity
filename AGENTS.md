@@ -1,11 +1,11 @@
 # AGENTS.md — reanimate-antigravity
 
-> Adapted for **Antigravity** by **SKL Developers** (`mbello1998`). Original skill by Niaz Morshed (`NiazMorshed2007/reanimate`).
+> Adaptado para **Antigravity** por **SKL Developers** (`mbello1998`). Skill original por Niaz Morshed (`NiazMorshed2007/reanimate`).
 
-## Agent Guidelines
+## Diretrizes para agentes
 
-- The canonical skill lives at `skills/reanimate/SKILL.md`.
-- Run scripts with `node skills/reanimate/scripts/<name>.ts` (Node 22.18+ / 24+) or `bun skills/reanimate/scripts/<name>.ts`.
-- Inspect generated contact sheets (`sheet-*.png`) using `read_file`.
-- Keep `.reanimate/` and `out/` out of version control (listed in `.gitignore`).
-- Preserve existing MIT copyright (`Niaz Morshed`) alongside `SKL Developers` adaptation attribution.
+- A skill canônica fica em `skills/reanimate/SKILL.md`.
+- Execute scripts via `run_command` com `node skills/reanimate/scripts/<nome>.ts` (Node 22.18+ / 24+) ou `bun skills/reanimate/scripts/<nome>.ts`.
+- Inspecione folhas de contato geradas (`sheet-*.png`) usando `read_file`.
+- Mantenha `.reanimate/` e `out/` fora do git (listados no `.gitignore`).
+- Preserve o copyright MIT original (`Niaz Morshed`) junto da atribuição `SKL Developers`.

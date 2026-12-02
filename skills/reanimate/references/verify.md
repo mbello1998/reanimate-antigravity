@@ -1,79 +1,79 @@
-# Verifying the clone
+# Verificando o clone
 
-A round is: capture the clone the same way as the reference → `compare.ts` → `sheet.ts compare` → `easing.ts --compare-track` for each tracked element → read everything → fix one cause → next round. Keep every round's directory (`clone-1`, `compare-1`, `clone-2`, …) so the report can show progress.
+Uma rodada é: capturar o clone igual à referência → `compare.ts` → `sheet.ts compare` → `easing.ts --compare-track` para cada elemento rastreado → ler tudo (`read_file`) → corrigir uma causa → próxima rodada. Mantenha a pasta de cada rodada (`clone-1`, `compare-1`, `clone-2`, …) para o relatório mostrar a evolução.
 
-## What compare.ts tells you
+## O que `compare.ts` mostra
 
 `report.md` / `report.json`:
 
-- **offset**: the clone frame matched to reference frame 0 (auto-aligned on the first ten frames). A large offset means the clone starts late or early; fix the trigger timing or `--wait-before`, do not rely on alignment to hide it.
-- **mean mismatch** and **worst frames**: fraction of pixels that differ per frame. Pixel-faithful work reads this directly. Motion-faithful work reads it as a trend: it should be low at rest and spike only where the two differ in state.
-- **motion window**: first/last frame with visible change, and the peak, for both sets. The **timing error** is the difference, in seconds, of start, end, duration and peak. This is the main motion metric, independent of colours and copy.
-- **activity curve**: bars of change per frame. Same shape = same easing and stagger; a clone whose bars are front-loaded against a reference whose bars are even is using a stronger ease-out, and so on.
-- `diff/NNNN.png`: red where pixels differ. `sheet.ts compare --diff` puts reference, clone and diff side by side with the mismatch per row.
+- **offset**: quadro do clone alinhado ao quadro 0 da referência (auto-alinhado nos dez primeiros quadros). Offset grande indica que o clone começou cedo ou tarde; corrija o timing do gatilho ou `--wait-before`, não dependa do alinhamento.
+- **mean mismatch** e **worst frames**: fração de pixels que diferem por quadro. `pixel-faithful` lê isso direto. `motion-faithful` lê como tendência: baixo em repouso e com picos apenas onde os dois diferem em estado.
+- **motion window**: primeiro/último quadro com mudança visível e o pico, nos dois conjuntos. O **erro de timing** é a diferença em segundos de início, fim, duração e pico — métrica principal de movimento, independente de cores e textos.
+- **activity curve**: barras de mudança por quadro. Mesma forma = mesmo easing e stagger; clone com barras concentradas no início contra referência uniforme está usando ease-out forte demais.
+- `diff/NNNN.png`: vermelho onde pixels diferem. `sheet.ts compare --diff` coloca referência, clone e diff lado a lado com a diferença por linha.
 
-`easing.ts --compare-track other.json` prints `maxAbsDiff` / `meanAbsDiff` of the property over time between the two tracks (in CSS px or opacity units) and the best-fit easing of the clone, to compare with the reference's.
+`easing.ts --compare-track outro.json` imprime `maxAbsDiff` / `meanAbsDiff` da propriedade ao longo do tempo (em px CSS ou opacidade) e o easing de melhor ajuste do clone para comparar com a referência.
 
-## Pass criteria
+## Critérios de aprovação
 
-Motion-faithful (per spec row):
+Motion-faithful (por linha da spec):
 
-- start and end timing error ≤ 0.08 s (two frames at 25 fps); duration error ≤ 0.08 s
-- easing: same best-fit family (out / in / in-out / linear / spring) and RMSE of the reference's best fit applied to the clone's track ≤ 0.05, or `meanAbsDiff` ≤ 5 % of the travel distance
-- stagger order and gaps within 0.04 s
-- travel distance within 10 % of the reference relative to the element size, same direction
-- nothing moves in the clone that is still in the reference, and vice versa
-- compare sheets: the same visual state at the same timestamp, allowing for different copy/colours
+- erro de timing de início e fim ≤ 0.08 s (dois quadros a 25 fps); erro de duração ≤ 0.08 s
+- easing: mesma família de melhor ajuste (out / in / in-out / linear / spring) e RMSE do melhor ajuste da referência aplicado ao track do clone ≤ 0.05, ou `meanAbsDiff` ≤ 5 % da distância percorrida
+- ordem e intervalos de stagger dentro de 0.04 s
+- distância percorrida dentro de 10 % da referência proporcional ao tamanho do elemento, mesma direção
+- nada move no clone que esteja parado na referência, e vice-versa
+- folhas de comparação: mesmo estado visual no mesmo timestamp, permitindo textos/cores diferentes
 
-Pixel-faithful adds:
+Pixel-faithful adiciona:
 
-- mean mismatch ≤ 2 %, no frame above 5 % (set `--threshold 0.02`); at rest frames ≤ 0.5 %
-- fonts loaded and identical (check `inspect.json › fonts` on both captures), colours and sizes equal in `nodes`
-- same assets at the same size
+- diferença média ≤ 2 %, nenhum quadro acima de 5 % (use `--threshold 0.02`); em repouso ≤ 0.5 %
+- fontes carregadas e idênticas (cheque `inspect.json › fonts` em ambas capturas), cores e tamanhos iguais em `nodes`
+- mesmos assets no mesmo tamanho
 
-Mixed: the cloned region passes one of the above with `--region` limited to it; the additions are shown on a sheet and described.
+Mixed: a região clonada passa em um dos critérios acima com `--region` limitado a ela; as adições são mostradas em folha e descritas.
 
-Canvas, WebGL, 3D (captured with `--clock virtual --gl`, see `references/webgl.md`):
+Canvas, WebGL, 3D (capturado com `--clock virtual --gl`, veja `references/webgl.md`):
 
-- `gl.ts compare --ref ref --clone clone-N`: every animated channel in the reference has a clone channel of the same kind, start and end within 0.08 s, mean error ≤ 5 % of the reference's range (`--map` when names differ); canvas attributes, renderer settings and draw structure (primitive, vertex count, blend state, cadence) the same, or the difference explained
-- the clock rate of every `clock` channel the same (`gl.ts channels`)
-- pixels as above. If the clone ports the reference's generator, the seeded random gives the same particles and the sharp mismatch applies. If not, judge with `compare.ts --blur 4` and report the sharp number next to it
+- `gl.ts compare --ref ref --clone clone-N`: cada canal animado da referência tem um canal do mesmo tipo no clone, início e fim dentro de 0.08 s, erro médio ≤ 5 % da faixa da referência (`--map` quando nomes diferem); atributos do canvas, renderer e estrutura de draw iguais, ou diferença explicada
+- taxa do relógio de todo canal `clock` igual (`gl.ts channels`)
+- pixels como acima. Se o clone portar o gerador da referência, o random com seed gera as mesmas partículas; se não, julgue com `compare.ts --blur 4` e reporte o número nítido ao lado.
 
-## Reading failures → usual fix
+## Lendo falhas → correção usual
 
-| Symptom | Usual cause | Fix |
+| Sintoma | Causa provável | Correção |
 |---|---|---|
-| everything shifted by the same offset, shape identical | trigger latency or missing delay | add/adjust the initial delay; check `--wait-before` |
-| clone shorter and front-loaded | easing too aggressive (expo vs quint), or duration from visible window instead of declared | use `easing.ts` fitted `durationMs`, set the declared duration |
-| clone ends on time but starts late | delay too long, duration too short | fix both together |
-| bars spread evenly in clone, spiky in reference | linear or ease-in-out where the reference is ease-out | change easing family |
-| mismatch high at rest frames | layout/style differences, font fallback, crop differs | fix capture crop; for pixel-faithful load the font, fix sizes |
-| reference overshoots, clone does not | spring vs bezier | use a spring (Framer `type: "spring"`, GSAP `back.out`/`elastic`, CSS `linear()` with sampled spring) |
-| stagger gaps differ | per-item delay math | `delay = base + index × step`; check index source |
-| activity in clone where reference is still | an element animates that should not, or a hover state is triggered by the mouse position | move the mouse out, remove the stray transition |
-| only the last frames differ | fill-mode or end state (`forwards` missing), or final value rounds differently | set `animation-fill-mode: forwards` / `fill: "forwards"` |
-| scroll trigger: clone starts earlier/later | IntersectionObserver threshold / rootMargin differ | match threshold to the reference's entry point in `track.json` (`y` where motion begins) |
+| tudo deslocado pelo mesmo offset, forma idêntica | latência do gatilho ou delay ausente | adicione/ajuste o delay inicial; cheque `--wait-before` |
+| clone mais curto e concentrado no início | easing agressivo demais (expo vs quint), ou duração da janela visível em vez da declarada | use `durationMs` ajustado do `easing.ts` |
+| clone termina na hora mas começa tarde | delay longo demais, duração curta demais | ajuste ambos juntos |
+| barras uniformes no clone, com pico na referência | linear ou ease-in-out onde a referência é ease-out | troque a família de easing |
+| diferença alta em repouso | diferenças de layout/estilo, fonte fallback, recorte diferente | corrija o recorte; em `pixel-faithful` carregue a fonte e ajuste tamanhos |
+| referência faz overshoot, clone não | spring vs bezier | use mola (Framer `type: "spring"`, GSAP `back.out`/`elastic`, CSS `linear()`) |
+| intervalos de stagger diferentes | matemática do delay por item | `delay = base + index × step`; cheque a origem do índice |
+| atividade no clone onde referência está parada | elemento animando sem dever, ou hover acionado pela posição do mouse | tire o mouse, remova a transição sobrando |
+| só os últimos quadros diferem | `fill-mode` ou estado final (`forwards` ausente), ou arredondamento | defina `animation-fill-mode: forwards` / `fill: "forwards"` |
+| gatilho de scroll: clone começa antes/depois | threshold / rootMargin do IntersectionObserver diferentes | iguale threshold ao ponto de entrada em `track.json` (`y` onde o movimento inicia) |
 
-## When to stop
+## Quando parar
 
-- Stop when every spec row passes its criteria and the latest sheets look the same state-by-state. Say so with the numbers.
-- Stop after 5 rounds without progress on a row, or when the remaining difference is outside your control (font licence, a shader or model the user may not copy, third-party embed, physics you approximated). Report the row, its last numbers, and the reason. Never relax thresholds silently; if you think the user would accept a looser bar, say which and why.
-- If the reference itself is inconsistent between captures (randomised content, A/B variants, network-dependent lazy loading), capture it with `--clock virtual` (same seed) first: that removes timing and randomness, and two captures come out identical. Whatever still differs (A/B variants, server-side randomness) is the noise floor; measure it by comparing the reference against itself before judging the clone.
+- Pare quando toda linha da spec passar nos critérios e as últimas folhas estiverem iguais estado por estado. Informe com os números.
+- Pare após 5 rodadas sem progresso em uma linha, ou quando a diferença restante estiver fora do seu controle (licença de fonte, shader/modelo protegido, embed de terceiros, física aproximada). Reporte a linha, os últimos números e o motivo. Nunca relaxe limiares silenciosamente.
+- Se a própria referência variar entre capturas (conteúdo aleatório, testes A/B, lazy loading de rede), capture primeiro com `--clock virtual` (mesmo seed): isso remove timing e aleatoriedade.
 
-| Symptom (canvas) | Usual cause | Fix |
+| Sintoma (canvas) | Causa provável | Correção |
 |---|---|---|
-| same shapes, colours slightly off everywhere | colour management: `outputColorSpace`, texture colour space, tone mapping, three.js revision | copy the renderer settings from `gl.ts summary`; same revision |
-| edges harder or softer | `antialias`, pixel ratio, `premultipliedAlpha` | copy the context attributes and pixel ratio |
-| motion matches but looks steppier or smoother | render cadence (reference draws every other frame) or per-frame lag at a different rate | compare draws per frame in `gl.ts compare`; match cadence and `k` |
-| particles in different places, same density | different random order or seed | port the generator's call order, or verify with `--blur` |
-| channel missing in the clone | value baked into the shader, or a different uniform name | `--map ref=clone`, or expose it as a uniform |
+| mesmas formas, cores levemente fora | gerenciamento de cor: `outputColorSpace`, espaço de cor da textura, tone mapping, revisão do three.js | copie as configs do renderer de `gl.ts summary`; mesma revisão |
+| bordas mais duras ou suaves | `antialias`, pixel ratio, `premultipliedAlpha` | copie os atributos de contexto e pixel ratio |
+| movimento bate mas parece mais travado ou suave | cadência de render (referência desenha quadro sim, quadro não) ou lag por quadro em taxa diferente | compare draws por quadro em `gl.ts compare`; iguale cadência e `k` |
+| partículas em lugares diferentes, mesma densidade | ordem ou seed aleatória diferente | porte a ordem de chamada do gerador, ou verifique com `--blur` |
+| canal ausente no clone | valor fixado no shader, ou nome de uniform diferente | `--map ref=clone`, ou exponha como uniform |
 
-## Report block
+## Bloco de relatório
 
 ```markdown
-## Verification (round N of M)
-| element / property | timing err (start/end/dur) | easing (ref → clone) | mismatch mean / worst | result |
-| h1 translateY+opacity | +0.00 / −0.04 / −0.04 s | easeOutExpo 700 → easeOutExpo 700 | 0.3 % / 1.1 % | pass |
-Sheets: .reanimate/<name>/compare-N/sheets/compare-01.png …
-Residuals: <none | row, numbers, reason>
+## Verificação (rodada N de M)
+| elemento / propriedade | erro de timing (início/fim/dur) | easing (ref → clone) | diff média / pior | resultado |
+| h1 translateY+opacity | +0.00 / −0.04 / −0.04 s | easeOutExpo 700 → easeOutExpo 700 | 0.3 % / 1.1 % | passou |
+Folhas: .reanimate/<nome>/compare-N/sheets/compare-01.png …
+Residuais: <nenhum | linha, números, motivo>
 ```

@@ -1,34 +1,40 @@
 # CLAUDE.md — reanimate-antigravity
 
-> Adapted for **Antigravity** by **SKL Developers** (`mbello1998`). Original skill by Niaz Morshed (`NiazMorshed2007/reanimate`).
+> Adaptado para **Antigravity** por **SKL Developers** (`mbello1998`). Skill original por Niaz Morshed (`NiazMorshed2007/reanimate`).
 
-## Overview
+## Visão geral
 
-`reanimate-antigravity` is an Antigravity-compatible Agent Skill for reverse-engineering web, video, GIF, Lottie, and WebGL/WebGPU/3D animations frame-by-frame and verifying clones against references.
+`reanimate-antigravity` é uma Agent Skill compatível com o Antigravity para engenharia reversa de animações web, vídeo, GIF, Lottie e WebGL/WebGPU/3D quadro a quadro, com verificação automática do clone contra a referência.
 
-## Structure
+## Estrutura
 
-- `skills/reanimate/` — Canonical skill package:
-  - `SKILL.md` — Main Antigravity skill instructions (`read_file` for PNG sheets, `node`/`bun` CLI scripts, cross-platform setup).
-  - `references/` — Workflow guides (`capture.md`, `analysis.md`, `implementation.md`, `verify.md`, `webgl.md`).
-  - `scripts/` — Zero-build TypeScript tooling (`capture.ts`, `compare.ts`, `easing.ts`, `frames.ts`, `gl.ts`, `sheet.ts`, `lib.ts`) + cross-platform setup (`setup.mjs`, `setup.ps1`, `setup.sh`).
-  - `scripts/inpage/` — Browser-injected virtual clock (`clock.js`) and WebGL/WebGPU/Canvas2D tracer (`gl-hooks.js`).
-- `site/` — Upstream Next.js 16 static showcase site (`reanimate.niazmorshed.dev`).
+- `skills/reanimate/` — Pacote canônico da skill:
+  - `SKILL.md` — Instruções principais no Antigravity (`read_file` para folhas PNG, `run_command` com `node`/`bun`, setup multiplataforma).
+  - `references/` — Guias em pt-BR (`capture.md`, `analysis.md`, `implementation.md`, `verify.md`, `webgl.md`).
+  - `scripts/` — Ferramentas TypeScript sem build (`capture.ts`, `compare.ts`, `easing.ts`, `frames.ts`, `gl.ts`, `sheet.ts`, `lib.ts`) + setup (`setup.mjs`, `setup.ps1`, `setup.sh`) + testes (`scripts.test.mjs`).
+  - `scripts/inpage/` — Relógio virtual (`clock.js`) e tracer WebGL/WebGPU/Canvas2D (`gl-hooks.js`).
+- `site/` — Site showcase estático Next.js 16 do repositório original.
 
-## Antigravity Adaptation Notes (2026-12-01)
+## Notas de adaptação Antigravity (2026-12-01)
 
-- **Cross-platform runtime**: Scripts run natively on **Node.js 22.18+** (tested on Node 24) or **Bun 1.1+**, across Windows, macOS, and Linux.
-- **Windows `ffmpeg` fix**: `skills/reanimate/scripts/lib.ts` resolves `ffmpeg.exe` on `win32` and `ffmpeg` on POSIX.
-- **Cross-platform setup**: Added `skills/reanimate/scripts/setup.mjs` (npm/bun auto-detect, Playwright Chromium check, `ffmpeg-static` verification) and `setup.ps1`, keeping `setup.sh` as a wrapper.
-- **Antigravity tooling**: Replaced Claude-specific `"image viewer"` references in `SKILL.md` and `sheet.ts` with `read_file` (which renders `.png` images directly in Antigravity).
+- **Runtime multiplataforma**: scripts rodam nativamente em **Node.js 22.18+** (testado no Node 24) ou **Bun 1.1+** no Windows, macOS e Linux.
+- **Correção `ffmpeg` no Windows**: `skills/reanimate/scripts/lib.ts` resolve `ffmpeg.exe` em `win32` e `ffmpeg` em POSIX, com timeout explícito em `spawnSync`.
+- **Setup multiplataforma**: `skills/reanimate/scripts/setup.mjs` + `setup.ps1` + `setup.sh`.
+- **Ferramentas Antigravity**: `read_file` para inspecionar `.png`, `run_command` para CLI, `browser` / `chrome-devtools` MCP para seletores.
+- **Tradução completa pt-BR**: `SKILL.md`, `references/*.md`, `README.md`, `CLAUDE.md` e `AGENTS.md`.
 
-## Commands
+## Comandos
 
-```bash
-# Setup (once)
+```powershell
+# Setup (uma vez)
 node skills/reanimate/scripts/setup.mjs
 
-# Script help
+# Testes e lint dos scripts
+cd skills/reanimate/scripts
+npm.cmd test
+npm.cmd run lint
+
+# Ajuda dos scripts
 node skills/reanimate/scripts/capture.ts --help
 node skills/reanimate/scripts/frames.ts --help
 node skills/reanimate/scripts/compare.ts --help

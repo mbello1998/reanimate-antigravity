@@ -1,73 +1,71 @@
-# Reading frames and writing the motion spec
+# Lendo quadros e escrevendo a spec de movimento
 
-The spec turns "I watched it" into rows you can check. Write it before building; update it when verification teaches you something; it is the first thing to show the user when they ask "does it match?".
+A spec transforma "eu assisti" em linhas verificáveis. Escreva antes de codar; atualize quando a verificação ensinar algo; é a primeira coisa a mostrar ao usuário quando ele perguntar "está igual?".
 
-## spec.md template
+## Template de `spec.md`
 
 ```markdown
-# <name> motion spec
+# spec de movimento: <nome>
 
-Target: <url + selector | file + time range>   Viewport: 1440x900   Fps: 25
-Destination: <path/Component.tsx> (<stack: React + Framer Motion | CSS | GSAP …>)
-Fidelity: motion-faithful | pixel-faithful | mixed (additions: …)
-Reference capture: .reanimate/<name>/ref  (command: …)
+Alvo: <url + seletor | arquivo + intervalo>   Viewport: 1440x900   Fps: 25
+Destino: <caminho/Componente.tsx> (<stack: React + Framer Motion | CSS | GSAP …>)
+Fidelidade: motion-faithful | pixel-faithful | mixed (adições: …)
+Captura de referência: .reanimate/<nome>/ref  (comando: …)
 
-## Structure (static)
-| element | role / selector (ref → clone) | box at rest (x,y,w,h) | notes (overflow, z-index, origin, clip) |
+## Estrutura (estática)
+| elemento | role / seletor (ref → clone) | caixa em repouso (x,y,w,h) | notas (overflow, z-index, origin, clip) |
 
-## Timeline (t=0 is the trigger)
-| # | element | property | from → to | start ms | duration ms | easing | stagger / repeat | source |
+## Linha do tempo (t=0 é o gatilho)
+| # | elemento | propriedade | de → para | início ms | duração ms | easing | stagger / repeat | fonte |
 | 1 | h1 | opacity | 0 → 1 | 200 | 700 | cubic-bezier(.16,1,.3,1) | – | inspect.json |
-| 2 | h1 | translateY | 40px → 0 | 200 | 700 | same | – | inspect.json |
-| 2b | canvas card | three:Card.rotation.x | 0 → 0.26 rad | 30 | 630 | ease-in-out (lag 0.004/ms) | follows pointer | gl-track.json + easing.ts --channel |
-| 3 | p | opacity, translateY | 0→1, 30px→0 | 400 | 700 | same | +200 ms after h1 | track.json + easing.ts |
-| 4 | .cta | opacity, translateY | 0→1, 24px→0 | 600 | 600 | same | +200 ms | frames #15–#30 |
+| 2 | h1 | translateY | 40px → 0 | 200 | 700 | mesmo | – | inspect.json |
+| 2b | canvas card | three:Card.rotation.x | 0 → 0.26 rad | 30 | 630 | ease-in-out (lag 0.004/ms) | segue ponteiro | gl-track.json + easing.ts --channel |
+| 3 | p | opacity, translateY | 0→1, 30px→0 | 400 | 700 | mesmo | +200 ms após h1 | track.json + easing.ts |
+| 4 | .cta | opacity, translateY | 0→1, 24px→0 | 600 | 600 | mesmo | +200 ms | quadros #15–#30 |
 
-Trigger: load | enters viewport (threshold ~25 %) | hover | click | scroll-linked (0–600px) | loop every N ms
-Total length: <ms>   Last visible change: <ms>
+Gatilho: load | entra no viewport (threshold ~25 %) | hover | click | ligado ao scroll (0–600px) | loop a cada N ms
+Duração total: <ms>   Última mudança visível: <ms>
 
-## Style facts needed for the motion (and everything, if pixel-faithful)
-fonts, sizes, colours, radii, shadows, gaps, assets (with URLs or where copied)
+## Fatos de estilo necessários para o movimento (e tudo, se pixel-faithful)
+fontes, tamanhos, cores, raios, sombras, espaçamentos, assets (com URLs ou onde foram copiados)
 
-## Additions (mixed only)
-what is new, where it lives, how it is kept out of the compared region or why it does not affect timing
+## Adições (apenas mixed)
+o que é novo, onde mora, como fica isolado da região comparada ou por que não afeta o timing
 ```
 
-## Where the numbers come from
+## De onde vêm os números
 
-1. **`inspect.json › animations`** (websites with CSS/WAAPI motion): `timing.delay`, `timing.duration`, per-keyframe `easing`, `iterations`, `direction`. Transitions show up as `CSSTransition` with `transitionProperty`. Copy them.
-2. **`track.json` + `easing.ts`** (websites, any technology): per element and property, prints delay, visible duration, overshoot and the best-fitting named easing with its fitted duration. Run it for every moving element and property (`translateY`, `opacity`, `scale`, `x`, `w`…). Overshoot > 2 % means a spring or a back easing; note the overshoot percentage and the settle time, the implementation notes say how to map them.
-3. **`gl-track.json` + `easing.ts --channel`** (canvas, WebGL, 3D, captured with `--gl`): uniforms and scene-graph values (camera, object transforms, material uniforms) per rendered frame. `gl.ts summary` lists the animated ones by kind (`clock`, `transition`, `there-and-back`, `oscillation`, `steps`) with their change windows, and the fixed uniforms are constants to copy as they are. See `references/webgl.md`.
-4. **Frames** (videos, gifs, and canvas when there is no trace): for each element find the first frame where it changes and the last frame where it changes; `start = first/fps`, `duration = (last − first + 1)/fps`. Judge the easing from where the midpoint lands: if the element has covered more than half of its distance at a third of the duration it is an ease-out; less than a quarter, an ease-in; symmetric, ease-in-out; constant steps, linear. Overshoot past the final position then return: back/spring. `compare.ts` prints an activity curve per set that shows these shapes as bars even without a track.
-5. **Staggers**: the gap between the start frames of siblings. Note whether it is a constant (each +80 ms), grows (ease on the stagger), or is per-character/per-word (text reveals).
+1. **`inspect.json › animations`** (sites com CSS/WAAPI): `timing.delay`, `timing.duration`, `easing` por keyframe, `iterations`, `direction`. Transições aparecem como `CSSTransition` com `transitionProperty`. Copie-os.
+2. **`track.json` + `easing.ts`** (sites, qualquer tecnologia): por elemento e propriedade, imprime delay, duração visível, overshoot e o easing nomeado de melhor ajuste com sua duração ajustada. Rode para cada elemento e propriedade móvel (`translateY`, `opacity`, `scale`, `x`, `w`…). Overshoot > 2 % indica mola (spring) ou `back` easing; anote a porcentagem de overshoot e o tempo de acomodação.
+3. **`gl-track.json` + `easing.ts --channel`** (canvas, WebGL, 3D, capturado com `--gl`): uniforms e valores do grafo de cena (câmera, transforms de objetos, uniforms de material) por quadro renderizado. `gl.ts summary` lista os animados por tipo (`clock`, `transition`, `there-and-back`, `oscillation`, `steps`) com suas janelas de mudança, e os uniforms fixos são constantes para copiar como estão. Veja `references/webgl.md`.
+4. **Quadros** (vídeos, gifs e canvas sem trace): para cada elemento encontre o primeiro quadro que muda e o último; `início = primeiro/fps`, `duração = (último − primeiro + 1)/fps`. Julgue o easing pelo ponto médio: se percorreu mais da metade da distância em 1/3 da duração é ease-out; menos de 1/4, ease-in; simétrico, ease-in-out; passos constantes, linear. Passou da posição final e voltou: back/spring. `compare.ts` imprime uma curva de atividade por conjunto mostrando essas formas em barras.
+5. **Staggers**: intervalo entre os quadros iniciais de elementos irmãos. Anote se é constante (+80 ms cada), crescente (ease no stagger) ou por caractere/palavra (revelação de texto).
 
-## Patterns worth recognising
+## Padrões comuns
 
-Most landing-page motion is one of these; naming it saves rounds.
-
-| Pattern | Tell-tale frames | Typical numbers |
+| Padrão | Quadros característicos | Números típicos |
 |---|---|---|
-| fade-up stagger | siblings rise 16–48 px while fading, each one slightly later | 500–800 ms, ease-out-expo/quint, stagger 60–150 ms |
-| text reveal (lines, words, chars) | pieces appear in order, often clipped by their line box (`overflow: hidden` wrapper) | 600–1000 ms, per-piece stagger 20–50 ms |
-| clip/mask reveal | content uncovers along an edge, no fade | 800–1200 ms, ease-in-out, `clip-path: inset()` |
-| scale-in (modal, menu, card) | grows from 0.9–0.96 with a fade, transform-origin at the anchor | 150–250 ms, ease-out |
-| hover lift | card moves up 2–8 px, shadow grows | 150–300 ms, ease-out; reverse uses a shorter or same time |
-| marquee | continuous translateX of a duplicated row | linear, period 10–40 s, loops; measure the period, not the easing |
-| scroll-linked | changes only while scrolling, stops when you stop | ties to `scrollY` ranges; read `track.json` scrollY vs value |
-| pinned section | element stays fixed while the page scrolls past | track `y` stays constant for a scroll range |
-| parallax | layers move at different fractions of the scroll delta | ratios like 0.2 / 0.5 / 1 |
-| count-up / typewriter | numbers or characters change per frame | duration plus easing on the value |
-| spring | overshoots then settles, sometimes twice | stiffness/damping; see implementation notes |
-| loader / skeleton pulse | opacity or gradient position oscillates | period 1–2 s, ease-in-out, infinite alternate |
-| page transition | old view exits, new view enters, often with a shared element | 300–600 ms, exit shorter than enter |
-| shader clock | a canvas that never rests; a `clock` channel such as `u_time` | its rate (+1000/s = ms, +1/s = seconds) and the shader that uses it |
-| uniform tween | a `transition` channel on a uniform (`u_hover`, `u_progress`) | duration and easing like any tween; the shader maps 0→1 to pixels |
-| pointer lag (WebGL) | a value chasing the pointer, slower for longer moves | per-frame or per-ms rate `k`; `x += (target − x)·k` |
-| keyframed model (glTF) | an `AnimationMixer` in `gl.ts summary` | clip name, duration, loop, timeScale: play the same clip |
+| fade-up stagger | irmãos sobem 16–48 px enquanto aparecem, cada um um pouco depois | 500–800 ms, ease-out-expo/quint, stagger 60–150 ms |
+| text reveal (linhas, palavras, letras) | partes surgem em ordem, geralmente recortadas pela linha (`overflow: hidden`) | 600–1000 ms, stagger 20–50 ms |
+| clip/mask reveal | conteúdo se revela por uma borda, sem fade | 800–1200 ms, ease-in-out, `clip-path: inset()` |
+| scale-in (modal, menu, card) | cresce de 0.9–0.96 com fade, `transform-origin` na âncora | 150–250 ms, ease-out |
+| hover lift | card sobe 2–8 px, sombra cresce | 150–300 ms, ease-out; saída usa tempo igual ou menor |
+| marquee | `translateX` contínuo de uma linha duplicada | linear, período 10–40 s, loop; meça o período |
+| ligado ao scroll | muda só durante o scroll, para quando você para | ligado a faixas de `scrollY`; leia `scrollY` vs valor em `track.json` |
+| seção fixa (pinned) | elemento fica fixo enquanto a página rola | `y` no track fica constante numa faixa de scroll |
+| parallax | camadas movem em frações diferentes do delta de scroll | razões como 0.2 / 0.5 / 1 |
+| contador / typewriter | números ou caracteres mudam por quadro | duração + easing no valor |
+| spring (mola) | passa do ponto (overshoot) e acomoda, às vezes duas vezes | stiffness/damping; veja `references/implementation.md` |
+| loader / skeleton pulse | opacidade ou posição de gradiente oscila | período 1–2 s, ease-in-out, `infinite alternate` |
+| transição de página | view antiga sai, nova entra, muitas vezes com elemento compartilhado | 300–600 ms, saída menor que entrada |
+| shader clock | canvas que nunca para; canal `clock` como `u_time` | taxa (+1000/s = ms, +1/s = segundos) e shader que usa |
+| uniform tween | canal `transition` em um uniform (`u_hover`, `u_progress`) | duração e easing como qualquer tween |
+| pointer lag (WebGL) | valor perseguindo o ponteiro, mais lento em movimentos longos | taxa `k` por quadro/ms; `x += (target − x)·k` |
+| modelo com keyframes (glTF) | `AnimationMixer` em `gl.ts summary` | nome do clip, duração, loop, timeScale |
 
-## How to read a sheet
+## Como ler uma folha (sheet)
 
-- Go row by row with the timestamp labels. Write down, per element, the frame it first moves and the frame it rests. Do this for every element, not just the biggest one.
-- Compare consecutive frames: a big jump early then small changes = ease-out; small then big = ease-in.
-- Look for things that are easy to miss: a backdrop that fades, a shadow that grows, letter-spacing that tightens, a blur that clears, a border that appears, an icon that rotates. They are part of the motion.
-- Note what does **not** move. A clone that animates an element the reference keeps still fails just as much.
+- Leia linha por linha usando os timestamps. Anote, por elemento, o quadro em que começa a mover e o quadro em que para. Faça para todo elemento, não só o maior.
+- Compare quadros consecutivos: salto grande no início e pequeno depois = ease-out; pequeno depois grande = ease-in.
+- Procure detalhes sutis: backdrop que aparece, sombra que cresce, `letter-spacing` que aperta, blur que limpa, borda que surge, ícone que gira. Tudo faz parte do movimento.
+- Anote o que **não** move. Um clone que anima algo que a referência mantém parado também falha.
